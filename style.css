@@ -1,0 +1,31 @@
+:root { --navy:#0b3d5c; --bg:#f2f6f9; --warn:#c0392b; --ok:#1e7e4f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:#17252f; font-size:18px; }
+header { background:var(--navy); color:#fff; padding:14px 16px; }
+header h1 { margin:0; font-size:1.3rem; }
+header p { margin:2px 0 0; font-size:.85rem; opacity:.85; }
+#map { height:42vh; min-height:260px; }
+main { padding:12px; display:grid; gap:12px; max-width:720px; margin:0 auto; }
+.card { background:#fff; border-radius:10px; padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.card h2 { margin:0 0 6px; font-size:1.05rem; color:var(--navy); }
+.small { font-size:.8rem; color:#546670; }
+button { background:var(--navy); color:#fff; border:0; border-radius:8px; padding:12px 16px; font-size:1rem; width:100%; }
+.banner { padding:12px 16px; font-weight:600; color:#fff; background:var(--warn); }
+.banner.hidden { display:none; }
+.warning { border-left:6px solid var(--warn); padding:6px 10px; margin:6px 0; background:#fdecea; border-radius:4px; }
+.meta { font-size:.75rem; color:#546670; margin-top:4px; }
+.sample { background:#fff3cd; color:#7a5c00; padding:1px 6px; border-radius:4px; font-size:.7rem; }
+table { width:100%; border-collapse:collapse; }
+td { padding:4px 0; }
+td:last-child { text-align:right; font-weight:600; }
+.netbar{background:#7a5c00;color:#fff;padding:8px 16px;font-size:.9rem}
+.netbar.hidden{display:none}
+textarea{width:100%;font:inherit;font-size:.85rem;padding:8px;border:1px solid #b8c7d0;border-radius:8px;margin-bottom:8px}
+button.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy);margin-top:8px}
+.stale{background:#fff3cd;color:#7a5c00;padding:6px 8px;border-radius:6px;margin:6px 0;font-weight:600}
+.unknown{background:#fdecea;color:#8a1f12;padding:6px 8px;border-radius:6px;margin:6px 0;font-weight:600}
+.notice{font-size:.8rem;color:#3d4f59;background:#eef3f6;border-radius:6px;padding:6px 8px;margin-top:6px}
+.warning.red{border-left-color:#8e1b10;background:#fbd9d5}
+.warning.green{border-left-color:#c9a227;background:#fff8dd}
+.warning a{color:var(--navy)}
+.attrib{font-size:.75rem;color:#546670}

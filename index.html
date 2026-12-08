@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OceanGuard</title>
+<meta name="theme-color" content="#0b3d5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>OceanGuard</h1>
+  <p>Ocean safety information for fishermen</p>
+</header>
+
+<div id="net" class="netbar hidden">Offline - showing last saved information. Check its update time.</div>
+<div id="banner" class="banner hidden" role="alert"></div>
+
+<div id="map" aria-label="Map"></div>
+
+<main>
+  <section class="card">
+    <h2>My position</h2>
+    <p id="pos">Waiting for GPS…</p>
+    <button id="locate">Update location</button>
+  </section>
+
+  <section class="card">
+    <h2>Cyclone alerts</h2>
+    <div id="hazards">—</div>
+  </section>
+
+  <section class="card">
+    <h2>Sea conditions</h2>
+    <div id="conditions">—</div>
+  </section>
+
+  <section class="card">
+    <h2>Potential Fishing Zones</h2>
+    <div id="pfz">—</div>
+    <p class="small">Predictions only. They do not guarantee a catch.</p>
+  </section>
+
+  <section class="card" id="satcard">
+    <h2>Satellite / low-signal bulletin</h2>
+    <p class="small">Link: <b id="linkstate">checking…</b>. No satellite device is connected in this version.</p>
+    <textarea id="satin" rows="3" placeholder="Paste a bulletin received by SMS or satellite message (starts with OG1:)" spellcheck="false"></textarea>
+    <button id="satread">Read bulletin</button>
+    <div id="satout" class="small">Last saved bulletin will appear here.</div>
+    <button id="satget" class="secondary">Prepare bulletin for my position</button>
+    <p class="small">The app can show a bulletin it has received, with its age. It cannot send emergency messages. For distress, use properly authorized equipment.</p>
+  </section>
+
+  <section class="card attrib">
+    <p>Sea and wind data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), model output that is less reliable near the coast. Cyclone alerts: <a href="https://www.gdacs.org/">GDACS</a> (UN / European Commission). Map: OpenStreetMap contributors. OceanGuard is free, non-commercial and not affiliated with INCOIS, IMD or NCESS.</p>
+  </section>
+
+  <section class="card small">
+    <p>Not a certified maritime safety device. This app does not predict cyclones or guarantee that any area is safe. Always follow official warnings.</p>
+  </section>
+</main>
+
+<script src="vendor/leaflet.js"></script>
+<script src="satcodec.js"></script>
+<script src="live.js"></script>
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+function netState(){document.getElementById("net").classList.toggle("hidden", navigator.onLine);}
+addEventListener("online",netState);addEventListener("offline",netState);netState();
+</script>
+</body>
+</html>

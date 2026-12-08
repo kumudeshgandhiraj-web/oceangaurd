@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OceanGuard connection check</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f2f6f9;color:#17252f;font-size:17px}
+h1{font-size:1.2rem;color:#0b3d5c;margin:0 0 4px} p{margin:6px 0}
+.row{background:#fff;border-radius:10px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ok{color:#1e7e4f;font-weight:700}.bad{color:#c0392b;font-weight:700}.wait{color:#7a5c00;font-weight:700}
+small{color:#546670;display:block;margin-top:4px;word-break:break-word}
+button{background:#0b3d5c;color:#fff;border:0;border-radius:8px;padding:12px 16px;font-size:1rem;width:100%}
+textarea{width:100%;height:150px;font-size:.8rem;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>OceanGuard connection check</h1>
+<p>Tests the live data services from <b>this device and browser</b>. Takes a few seconds.</p>
+<div id="rows"></div>
+<button id="copy">Show results to copy</button>
+<textarea id="report" readonly placeholder="Press the button, then send this text to Claude."></textarea>
+<script src="live.js"></script>
+<script>
+const LAT = 11.9, LON = 80.2; // Bay of Bengal, off Puducherry
+const tests = [
+  ["Sea state and wind (Open-Meteo)", async () => {
+    const r = await OGLive.getConditions(LAT, LON);
+    const d = r.data;
+    const got = ["wave_height_m", "sea_surface_temp_c", "current_speed_ms", "wind_speed_kmph", "wind_gust_kmph"].filter((k) => d[k] != null);
+    if (!got.length) throw new Error("Connected but no values returned");
+    return `wave ${d.wave_height_m} m, sea ${d.sea_surface_temp_c} C, wind ${d.wind_speed_kmph} km/h; data time ${r.observed}; ${r.notices.length ? "notes: " + r.notices.join(" ") : "no notes"}`;
+  }],
+  ["Cyclone alerts (GDACS)", async () => {
+    const r = await OGLive.getHazards(LAT, LON);
+    return `reached GDACS; ${r.data.length} cyclone alert(s) within ${OGLive.CFG.cycloneRadiusKm} km` + (r.data[0] ? ` (e.g. ${r.data[0].name}, ${r.data[0].severity}, ${r.data[0].distance_km} km)` : " (none active nearby is normal)");
+  }],
+  ["Raw GDACS request", async () => {
+    const res = await fetch("https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC");
+    const j = await res.json();
+    return `HTTP ${res.status}, ${(j.features || []).length} event(s) in response`;
+  }],
+  ["Raw Open-Meteo marine request", async () => {
+    const res = await fetch("https://marine-api.open-meteo.com/v1/marine?latitude=11.9&longitude=80.2&current=wave_height,sea_surface_temperature&timezone=UTC");
+    const j = await res.json();
+    return `HTTP ${res.status}, current: ${JSON.stringify(j.current)}`;
+  }],
+];
+const lines = [`OceanGuard check ${new Date().toISOString()}`, navigator.userAgent];
+const box = document.getElementById("rows");
+tests.forEach(async ([name, fn]) => {
+  const el = document.createElement("div"); el.className = "row";
+  el.innerHTML = `<b></b> <span class="wait">testing…</span><small></small>`;
+  el.querySelector("b").textContent = name; box.appendChild(el);
+  const st = el.querySelector("span"), sm = el.querySelector("small");
+  try { const msg = await fn(); st.className = "ok"; st.textContent = "WORKS"; sm.textContent = msg; lines.push(`[OK] ${name}: ${msg}`); }
+  catch (e) {
+    st.className = "bad"; st.textContent = "FAILED";
+    const hint = e instanceof TypeError ? " (blocked or no internet; for a site that works in a normal tab this usually means the service does not allow browser access)" : "";
+    sm.textContent = `${e.name}: ${e.message}${hint}`; lines.push(`[FAIL] ${name}: ${e.name}: ${e.message}`);
+  }
+});
+document.getElementById("copy").onclick = () => {
+  const t = document.getElementById("report"); t.value = lines.join("\n"); t.select();
+  try { navigator.clipboard.writeText(t.value); } catch (e) {}
+};
+</script>
+</body>
+</html>
